@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Quiz — 30 Questions</title>
+<style>
+:root{--navy:#102b50;--navy2:#183b63;--green:#50d69a;--bg:#f3f6fb;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,Segoe UI,Arial,sans-serif;color:#172b45;padding:28px 16px}
+.container{max-width:820px;margin:auto}
+.hero{background:linear-gradient(135deg,#102b50,#244e78);color:white;padding:28px;border-radius:22px;box-shadow:0 12px 30px #102b5020;margin-bottom:22px}
+.kicker{font-size:12px;letter-spacing:2px;color:#b9d1ea;font-weight:800}
+h1{font-size:32px;margin:9px 0 5px;letter-spacing:.5px}
+.subtitle{color:#d4e1ef;margin:0 0 22px}
+.hero-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{background:#23486c;color:#dff8ec;padding:8px 12px;border-radius:99px;font-size:12px;font-weight:700}
+.count{font-size:22px;font-weight:800}
+.track{height:8px;background:#34516f;border-radius:20px;overflow:hidden;margin-top:15px}
+.fill{height:100%;width:0;background:var(--green);transition:width .2s}
+.card{background:white;border:1px solid var(--line);border-radius:17px;padding:20px;margin:13px 0;box-shadow:0 4px 15px #1c355008}
+.qhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.number{flex:none;background:#eaf1f8;color:#173b61;width:31px;height:31px;border-radius:10px;display:grid;place-items:center;font-weight:800}
+.question{font-size:16px;font-weight:750;line-height:1.5;padding-top:4px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-left:43px}
+.option{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:11px 13px;text-align:left;font-size:14px;color:#31445c;cursor:pointer;transition:.15s}
+.option:hover{border-color:#8ba8c5;background:#f7faff}
+.option.selected{border-color:#245987;background:#edf5fc;color:#123d65;font-weight:700}
+.option.correct{border-color:#2fa977;background:#eafaf2;color:#146a48}
+.option.wrong{border-color:#d45b65;background:#fff0f1;color:#a52e3b}
+.option:disabled{cursor:default}
+.feedback{margin:12px 0 0 43px;font-size:13px;font-weight:700}
+.actions{display:flex;gap:10px;align-items:center;justify-content:center;margin:24px 0}
+button.primary,button.secondary{border:0;border-radius:12px;padding:13px 22px;font-size:15px;font-weight:800;cursor:pointer}
+.primary{background:#163b62;color:white;box-shadow:0 6px 15px #163b6225}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#e4ebf3;color:#183b60}
+.result{display:none;background:white;border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center;margin:20px 0}
+.score{font-size:42px;font-weight:900;color:#163b62}
+.result p{color:var(--muted)}
+.note{text-align:center;color:var(--muted);font-size:12px;margin:12px}
+@media(max-width:560px){body{padding:16px 10px}.hero{padding:22px}h1{font-size:27px}.card{padding:15px}.options{grid-template-columns:1fr;margin-left:0}.feedback{margin-left:0}.qhead{margin-bottom:12px}}
+</style>
+</head>
+<body>
+<main class="container">
+  <header class="hero">
+    <div class="kicker">TEST YOUR ENGLISH</div>
+    <h1>ENGLISH QUIZ</h1>
+    <p class="subtitle">30 questions · Multiple choice · Grammar & Vocabulary</p>
+    <div class="hero-row">
+      <span class="tag">GRAMMAR & VOCABULARY</span>
+      <span class="count"><span id="answered">0</span> / 30</span>
+    </div>
+    <div class="track"><div class="fill" id="progress"></div></div>
+  </header>
+  <section id="quiz"></section>
+  <div class="actions">
+    <button class="primary" id="submit" disabled>Submit answers</button>
+    <button class="secondary" id="reset" style="display:none">Try again</button>
+  </div>
+  <section class="result" id="result">
+    <div class="score" id="score"></div>
+    <h2 id="message"></h2>
+    <p id="percent"></p>
+  </section>
+  <p class="note">Choose one answer for each question. Your result will appear after submission.</p>
+</main>
+<script>
+const questions = [
+["She ___ to school every day.",["go","goes","going","gone"],1],
+["What is the opposite of 'Ancient'?",["Modern","Old","Historic","Past"],0],
+["I ___ watching TV now.",["am","is","are","be"],0],
+["Choose the correct plural of 'Child'.",["Childs","Childes","Children","Childrens"],2],
+["What is the past form of 'Go'?",["Goed","Gone","Went","Going"],2],
+["He has lived here ___ 2020.",["for","since","at","from"],1],
+["Which word is a synonym of 'Happy'?",["Sad","Angry","Joyful","Tired"],2],
+["If I ___ rich, I would travel.",["am","was","were","be"],2],
+["She is interested ___ music.",["on","in","at","for"],1],
+["What is the comparative form of 'Good'?",["Gooder","Best","Better","More good"],2],
+["They ___ football yesterday.",["play","played","plays","playing"],1],
+["Choose the correct article: ___ apple.",["A","An","The","No article"],1],
+["What does 'Generous' mean?",["Kind and willing to give","Very angry","Lazy","Afraid"],0],
+["I have never ___ to London.",["be","been","being","was"],1],
+["Which one is an adjective?",["Beautiful","Quickly","Run","Happiness"],0],
+["She ___ dinner when I arrived.",["cooks","cooked","was cooking","is cooking"],2],
+["What is the opposite of 'Expand'?",["Increase","Grow","Contract","Develop"],2],
+["There isn't ___ milk left.",["many","much","few","several"],1],
+["He speaks English ___ than me.",["good","best","better","well"],2],
+["What is the noun form of 'Decide'?",["Decisive","Decision","Deciding","Decided"],1],
+["By next year, I ___ my course.",["finish","finished","will have finished","finishing"],2],
+["Which word means 'very important'?",["Essential","Ordinary","Simple","Minor"],0],
+["Neither Tom nor Jack ___ here.",["are","were","is","be"],2],
+["Choose the correct spelling.",["Accomodation","Acommodation","Accommodation","Acomodation"],2],
+["What is the past participle of 'Write'?",["Wrote","Written","Writing","Writes"],1],
+["She asked me where I ___.",["live","lived","living","lives"],1],
+["Which is a phrasal verb?",["Look after","Beautiful","Quickly","Decision"],0],
+["Despite ___ tired, he continued.",["be","being","was","been"],1],
+["What does 'Reliable' mean?",["Can be trusted","Very expensive","Difficult","Unusual"],0],
+["If she had studied, she ___ the exam.",["passes","will pass","would have passed","passed"],2]
+];
+const selected = {};
+let submitted = false;
+const quiz = document.getElementById('quiz');
+const submit = document.getElementById('submit');
+const reset = document.getElementById('reset');
+function render(){
+  quiz.innerHTML = '';
+  questions.forEach((q,i)=>{
+    const card=document.createElement('article'); card.className='card';
+    const head=document.createElement('div'); head.className='qhead';
+    const number=document.createElement('div'); number.className='number'; number.textContent=i+1;
+    const question=document.createElement('div'); question.className='question'; question.textContent=q[0];
+    head.append(number,question); card.append(head);
+    const options=document.createElement('div'); options.className='options';
+    q[1].forEach((answer,j)=>{
+      const b=document.createElement('button'); b.className='option'; b.type='button';
+      b.textContent=String.fromCharCode(65+j)+'. '+answer;
+      if(selected[i]===j)b.classList.add('selected');
+      if(submitted){
+        b.disabled=true;
+        if(j===q[2])b.classList.add('correct');
+        else if(selected[i]===j)b.classList.add('wrong');
+      } else b.addEventListener('click',()=>{selected[i]=j;render();});
+      options.append(b);
+    });
+    card.append(options);
+    if(submitted){
+      const f=document.createElement('div');f.className='feedback';
+      f.textContent=selected[i]===q[2]?'✓ Correct':'✗ Correct answer: '+q[1][q[2]];
+      f.style.color=selected[i]===q[2]?'#168253':'#bd3545';card.append(f);
+    }
+    quiz.append(card);
+  });
+  const count=Object.keys(selected).length;
+  document.getElementById('answered').textContent=count;
+  document.getElementById('progress').style.width=(count/30*100)+'%';
+  submit.disabled=count!==30||submitted;
+}
+submit.addEventListener('click',()=>{
+  submitted=true;render();
+  const score=questions.reduce((sum,q,i)=>sum+(selected[i]===q[2]?1:0),0);
+  document.getElementById('score').textContent=score+'/30';
+  document.getElementById('message').textContent=score>=27?'Excellent!':score>=24?'Very good!':score>=15?'Good effort!':'Keep practising!';
+  document.getElementById('percent').textContent='Your result: '+Math.round(score/30*100)+'%';
+  document.getElementById('result').style.display='block';
+  submit.style.display='none';reset.style.display='inline-block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+});
+reset.addEventListener('click',()=>{
+  Object.keys(selected).forEach(k=>delete selected[k]);submitted=false;
+  document.getElementById('result').style.display='none';
+  submit.style.display='inline-block';reset.style.display='none';render();
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+render();
+</script>
+</body>
+</html>
